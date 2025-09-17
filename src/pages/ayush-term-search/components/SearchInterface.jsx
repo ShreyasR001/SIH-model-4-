@@ -1,21 +1,22 @@
-import React, { useState, useEffect } from 'react';
-import Icon from '../../../components/AppIcon';
-import Input from '../../../components/ui/Input';
-import Button from '../../../components/ui/Button';
-import SearchSuggestionPanel from '../../../components/ui/SearchSuggestionPanel';
+import React, { useState, useEffect } from "react";
+import Icon from "../../../components/AppIcon";
+import Input from "../../../components/ui/Input";
+import Button from "../../../components/ui/Button";
+import SearchSuggestionPanel from "../../../components/ui/SearchSuggestionPanel";
 
-const SearchInterface = ({ 
-  onSearch = () => {}, 
+const SearchInterface = ({
+  onSearch = () => {},
   onSelectSuggestion = () => {},
   loading = false,
-  className = "" 
+  className = "",
 }) => {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [selectedLanguage, setSelectedLanguage] = useState('english');
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedLanguage, setSelectedLanguage] = useState("english");
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const [suggestions, setSuggestions] = useState([]);
+  const [suggestions, setSuggestions] = useState<any[]>([]);
   const [suggestionLoading, setSuggestionLoading] = useState(false);
 
+  // Example terms shown below the search box
   const exampleTerms = [
     { term: "Vata Dosha Imbalance", system: "Ayurveda", category: "Constitutional" },
     { term: "Pitta Aggravation", system: "Ayurveda", category: "Metabolic" },
@@ -24,52 +25,34 @@ const SearchInterface = ({
     { term: "Tridosha Vitiation", system: "Ayurveda", category: "Multi-system" },
     { term: "Balgham Excess", system: "Unani", category: "Humoral" },
     { term: "Muyal Kuttram", system: "Siddha", category: "Wind Disorder" },
-    { term: "Azal Kuttram", system: "Siddha", category: "Fire Disorder" }
+    { term: "Azal Kuttram", system: "Siddha", category: "Fire Disorder" },
   ];
 
-  const mockSuggestions = [
-    {
-      term: "Vata Dosha Imbalance",
-      system: "Ayurveda",
-      description: "Constitutional disorder characterized by excessive wind element causing dryness, movement irregularities, and nervous system dysfunction",
-      icdMapping: {
-        code: "QA02.0",
-        title: "Traditional medicine constitutional disorders"
-      },
-      confidence: 92
-    },
-    {
-      term: "Vata Prakopa",
-      system: "Ayurveda", 
-      description: "Aggravated wind element leading to digestive and neurological symptoms",
-      icdMapping: {
-        code: "QA02.1", 
-        title: "Traditional medicine elemental imbalances"
-      },
-      confidence: 87
-    },
-    {
-      term: "Vata Vriddhi",
-      system: "Ayurveda",
-      description: "Increased wind element causing joint pain, constipation, and anxiety",
-      icdMapping: {
-        code: "QA02.2",
-        title: "Traditional medicine systemic disorders"
-      },
-      confidence: 83
-    }
-  ];
-
+  // Call FastAPI backend when user types
   useEffect(() => {
     if (searchTerm?.length > 2) {
       setSuggestionLoading(true);
-      const timer = setTimeout(() => {
-        setSuggestions(mockSuggestions?.filter(s => 
-          s?.term?.toLowerCase()?.includes(searchTerm?.toLowerCase())
-        ));
-        setSuggestionLoading(false);
-        setShowSuggestions(true);
+
+      const timer = setTimeout(async () => {
+        try {
+          const res = await fetch(
+            `http://127.0.0.1:8000/search?term=${encodeURIComponent(searchTerm)}`
+          );
+          if (res.ok) {
+            const data = await res.json();
+            setSuggestions(data.results || []);
+          } else {
+            setSuggestions([]);
+          }
+        } catch (err) {
+          console.error("Error fetching suggestions", err);
+          setSuggestions([]);
+        } finally {
+          setSuggestionLoading(false);
+          setShowSuggestions(true);
+        }
       }, 300);
+
       return () => clearTimeout(timer);
     } else {
       setShowSuggestions(false);
@@ -77,41 +60,46 @@ const SearchInterface = ({
     }
   }, [searchTerm]);
 
+  // Handle search submission
   const handleSearch = () => {
     if (searchTerm?.trim()) {
       onSearch({
         term: searchTerm,
         language: selectedLanguage,
-        timestamp: new Date()?.toISOString()
+        timestamp: new Date().toISOString(),
       });
       setShowSuggestions(false);
     }
   };
 
-  const handleExampleClick = (example) => {
+  // Handle clicking example terms
+  const handleExampleClick = (example: any) => {
     setSearchTerm(example?.term);
     onSearch({
       term: example?.term,
       language: selectedLanguage,
       system: example?.system,
-      timestamp: new Date()?.toISOString()
+      timestamp: new Date().toISOString(),
     });
   };
 
-  const handleSuggestionSelect = (suggestion) => {
-    setSearchTerm(suggestion?.term);
+  // Handle selecting suggestion from dropdown
+  const handleSuggestionSelect = (suggestion: any) => {
+    setSearchTerm(suggestion?.namaste_term || suggestion?.term);
     setShowSuggestions(false);
     onSelectSuggestion(suggestion);
   };
 
-  const handleKeyPress = (e) => {
-    if (e?.key === 'Enter') {
+  const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e?.key === "Enter") {
       handleSearch();
     }
   };
 
   return (
-    <div className={`bg-card rounded-lg border border-border medical-shadow-md p-6 ${className}`}>
+    <div
+      className={`bg-card rounded-lg border border-border medical-shadow-md p-6 ${className}`}
+    >
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center space-x-3">
@@ -119,50 +107,60 @@ const SearchInterface = ({
             <Icon name="Search" size={20} className="text-primary" />
           </div>
           <div>
-            <h2 className="text-lg font-semibold text-foreground">AYUSH Term Search</h2>
-            <p className="text-sm text-muted-foreground">Find ICD-11 mappings for traditional medicine terms</p>
+            <h2 className="text-lg font-semibold text-foreground">
+              AYUSH Term Search
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Find ICD-11 mappings for traditional medicine terms
+            </p>
           </div>
         </div>
 
         {/* Language Toggle */}
         <div className="flex items-center space-x-2 bg-muted rounded-lg p-1">
           <button
-            onClick={() => setSelectedLanguage('english')}
+            onClick={() => setSelectedLanguage("english")}
             className={`px-3 py-1.5 text-sm font-medium rounded-md medical-transition ${
-              selectedLanguage === 'english' ?'bg-card text-foreground medical-shadow-sm' :'text-muted-foreground hover:text-foreground'
+              selectedLanguage === "english"
+                ? "bg-card text-foreground medical-shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             English
           </button>
           <button
-            onClick={() => setSelectedLanguage('sanskrit')}
+            onClick={() => setSelectedLanguage("sanskrit")}
             className={`px-3 py-1.5 text-sm font-medium rounded-md medical-transition ${
-              selectedLanguage === 'sanskrit' ?'bg-card text-foreground medical-shadow-sm' :'text-muted-foreground hover:text-foreground'
+              selectedLanguage === "sanskrit"
+                ? "bg-card text-foreground medical-shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             Sanskrit
           </button>
         </div>
       </div>
+
       {/* Search Input */}
       <div className="relative mb-6">
         <div className="flex space-x-3">
           <div className="flex-1 relative">
             <Input
               type="search"
-              placeholder={selectedLanguage === 'english' 
-                ? "Enter AYUSH term (e.g., Vata Dosha Imbalance)" 
-                : "आयुष शब्द दर्ज करें (उदा. वात दोष असंतुलन)"
+              placeholder={
+                selectedLanguage === "english"
+                  ? "Enter AYUSH term (e.g., Pandu, Shwasa)"
+                  : "आयुष शब्द दर्ज करें (उदा. पांडु, श्वास)"
               }
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e?.target?.value)}
+              onChange={(e: any) => setSearchTerm(e?.target?.value)}
               onKeyPress={handleKeyPress}
               className="pr-12"
             />
             <div className="absolute right-3 top-1/2 -translate-y-1/2">
               <Icon name="Search" size={18} className="text-muted-foreground" />
             </div>
-            
+
             <SearchSuggestionPanel
               suggestions={suggestions}
               isVisible={showSuggestions}
@@ -170,7 +168,7 @@ const SearchInterface = ({
               loading={suggestionLoading}
             />
           </div>
-          
+
           <Button
             onClick={handleSearch}
             loading={loading}
@@ -183,13 +181,16 @@ const SearchInterface = ({
           </Button>
         </div>
       </div>
+
       {/* Example Terms */}
       <div>
         <div className="flex items-center space-x-2 mb-3">
           <Icon name="Lightbulb" size={16} className="text-accent" />
-          <span className="text-sm font-medium text-foreground">Example Terms</span>
+          <span className="text-sm font-medium text-foreground">
+            Example Terms
+          </span>
         </div>
-        
+
         <div className="flex flex-wrap gap-2">
           {exampleTerms?.map((example, index) => (
             <button
