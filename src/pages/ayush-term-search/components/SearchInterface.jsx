@@ -92,7 +92,8 @@ const SearchInterface = ({
     onSelectSuggestion(suggestion);
   };
 
-  const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleKeyPress = (e) => {
+
     if (e?.key === "Enter") {
       handleSearch();
     }
