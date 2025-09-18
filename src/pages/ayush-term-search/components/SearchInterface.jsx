@@ -85,7 +85,8 @@ const SearchInterface = ({
   };
 
   // Handle selecting suggestion from dropdown
-  const handleSuggestionSelect = (suggestion: any) => {
+  const handleSuggestionSelect = (suggestion) => {
+
     setSearchTerm(suggestion?.namaste_term || suggestion?.term);
     setShowSuggestions(false);
     onSelectSuggestion(suggestion);
