@@ -73,7 +73,8 @@ const SearchInterface = ({
   };
 
   // Handle clicking example terms
-  const handleExampleClick = (example: any) => {
+  const handleExampleClick = (example) => {
+
     setSearchTerm(example?.term);
     onSearch({
       term: example?.term,
