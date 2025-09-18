@@ -74,7 +74,6 @@ const SearchInterface = ({
 
   // Handle clicking example terms
   const handleExampleClick = (example) => {
-
     setSearchTerm(example?.term);
     onSearch({
       term: example?.term,
@@ -86,14 +85,12 @@ const SearchInterface = ({
 
   // Handle selecting suggestion from dropdown
   const handleSuggestionSelect = (suggestion) => {
-
     setSearchTerm(suggestion?.namaste_term || suggestion?.term);
     setShowSuggestions(false);
     onSelectSuggestion(suggestion);
   };
 
   const handleKeyPress = (e) => {
-
     if (e?.key === "Enter") {
       handleSearch();
     }
@@ -156,7 +153,7 @@ const SearchInterface = ({
                   : "आयुष शब्द दर्ज करें (उदा. पांडु, श्वास)"
               }
               value={searchTerm}
-              onChange={(e: any) => setSearchTerm(e?.target?.value)}
+              onChange={(e) => setSearchTerm(e?.target?.value)}
               onKeyPress={handleKeyPress}
               className="pr-12"
             />
